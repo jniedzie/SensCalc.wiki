@@ -36,7 +36,7 @@ Finally we add the **maximum energy available in the facility** wich corresponds
 
 ### Geometric parameters
 
-In the section: **Implementation of the experiments: geometry and cross-sections**, we added a new subsection **SHIFT@LHC ** where we defined the geometry of our experiment.
+In the section: **Implementation of the experiments: geometry and cross-sections**, we added a new subsection **SHIFT@LHC** where we defined the geometry of our experiment.
 
 The first variable set up is **explistshift = {"SHIFT-muon-chamber"}** which is a list of the possible different configurations of the experiment, in our case we defined only one and the name is due to the fact that we took into account only the muon stations for a first easier approach.
 
