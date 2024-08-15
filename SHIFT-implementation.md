@@ -2,7 +2,11 @@
 # SHIFT implementation in SensCalc
 This document is a guide with the steps followed for implementing SHIFT in SensCalc which include all the changes which were done in the SensCalc code (parameters guessed, functions modified etc.).
 
-## experiments.nb
+
+***
+
+## codes/experiments.nb
+
 In this notebook the facilities and experiments are defined, including their **geometry, materials, luminosity** (or particles in the target for beam dump experiments) and **cross sections**.
 
 We defined a new facility named as "LHC-fixed-target" and a new experiment "SHIFT-muon-chamber" (we assumed no HCAL or ECAL for the moment, only Muon System).  
@@ -34,7 +38,7 @@ Finally we add the **maximum energy available in the facility** wich corresponds
 
 * EmaxFacility["LHC-fixed-target"] = 7000 GeV
 
-### Geometric parameters
+### Geometric variables
 
 In the section: **Implementation of the experiments: geometry and cross-sections**, we added a new subsection **SHIFT@LHC** where we defined the geometry of our experiment.
 
@@ -91,6 +95,41 @@ Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 
 > *   _long-lived neutral K_.
 > *   _neutron (antineutron)_.
 > *   proton(antiproton).
+
+### Cross section variables
+
+* **NPOTexperiment** = $30 \cdot 10^3 \times \sigma$ ppInpbFacility["LHC-fixed-target"] (Which corresponds to 1% of LHC Run4 luminosity)
+* **AtargetExperiment** = 1 (atomic number of the target, in our case Hydrogen)
+* **CascadeFactorbb = CascadeFactorcc** = 1 (this factors take into account the quarks produced in secondary interactions with the material, setting them to 1 means that there are not quarks produced in secondary interactions. This is not true, but for an estimation pf the exact number of quarks that could be produced in the different materials between traget and detector, a whole simulation of the geometry, including materials would be needed)
+
+***
+
+## Acceptances.nb
+
+This notebook calculates the acceptance for a model of LLP and an experiment. It uses the information defined in the previous notebook.
+
+Firstly, we defined the energy grid, which we supposed to be the same as for LHC (same maximum energy). It sums 3 lists, the first one with some fixed values between 0.005 and 5 (GeV), the second one is generated between 5.5 and 1100 with logarithmically spaced values; and the third one is between 1100 and the maximum energy, also logarithmically spaced.
+
+* **ELLPvaluesFacility["LHC-fixed-target"]** = `Join[{0.005,0.01,0.021,0.05,0.1,0.25,0.5,0.75,1.,1.5,2.,2.5,3.,3.5,4.,4.5,5.},Table[10^ELLP,{ELLP,Log10[5.5],Log10[1000],(Log10[1000]-Log10[5.5])/50}],Table[10^ELLP,{ELLP,Log10[1100.],Log10[EmaxFacility["LHC-fixed-target"]],(Log10[EmaxFacility["LHC-fixed-target"]]-Log10[1100.])/30}]]//N `
+
+The $\theta$ and z grids are atomathically generated as for the rest of the experiments, using the values from codes/experiments.nb.
+
+In the section **Azimuthal acceptance calculations**, the decay volume is calculated using the azimutal acceptance, we had to reduce the Nintegrate (Mathematica numerical integration function) WorkingPrecision (16 decimal digits by default) to 5, because it did not converge, presumably because of the large decay volume.
+* `NIntegrate[2*Pi*azacc[th, z]*Sin[th] z^2/Cos[th]^3, {th, thgrid[[1]], thgrid[[-1]]}, {z, zgrid[[1]], zgrid[[-1]]}, WorkingPrecision -> 5] `
+
+In the section **Mass range for the acceptance computation**, we added "LHC-fixed-target" in the same way as LHC for the grid of available masses of Scalars and HNL (for other facilities, a lower upper bound is set because heavier particles can not be produced with the available energy) : 
+* **mLLPlist["Scalar"]** = `If[MemberQ[{"LHC","FCC-hh", "LHC-fixed-target"},FacilityGivenExperiment]==False,Select[mLLPlistTemp["Scalar"],#<=5.1&],mLLPlistTemp["Scalar"]]`
+* **mLLPlist[LLP]** = `If[MemberQ[{"LHC", "FCC-hh", "LHC-fixed-target"}, FacilityGivenExperiment] == False, Select[mLLPlistTemp[LLP], # <= 5.3 &], mLLPlistTemp[LLP]];, {LLP, {"HNL-mixing-e", "HNL-mixing-mu", "HNL-mixing-tau"}}`
+
+Finally we reduced the value of ivaltest, the number of total simulated decays, for all the experiments to be able to run quickly the notebook:
+* **ivaltest**=`If[GivenExperiment=="SHiNESS",10^4,If[GivenExperiment=="SHIFT-muon-chamber",100,100]];`
+
+***
+
+## LLP distribution.nb
+
+
+
 
 
 
