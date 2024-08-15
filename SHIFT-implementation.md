@@ -128,6 +128,30 @@ Finally we reduced the value of ivaltest, the number of total simulated decays, 
 
 ## LLP distribution.nb
 
+This notebook computes the distribution of LLPs depending on (m, $\theta$ ,E).
+
+Firstly, we had to define again a new facility and set its maximum energy:
+* **FacilitiesList** = {"FermilabBD","SPS","LHC","FCC-hh","Serpukhov","ESS", "LHC-fixed-target"}
+* **EmaxFacility["LHC-fixed-target"]** = 7000 GeV
+
+Then we added "LHC-fixed-target" to the list of beam dump facilities for the calculation of the center of mass energy:
+* **EcmFacility[Fac]** = `Sqrt[(EmaxFacility[Fac]+0.938)^2-(EmaxFacility[Fac]^2-0.938^2)],{Fac,{"Serpukhov","SPS","FermilabBD","ESS", "LHC-fixed-target"}}]`
+
+We defined also the **fragmentation fractions** of quarks into different mesons:
+>  Calculated with Pythia for c quarks
+*  fctod0["LHC-fixed-target"]= 0.593
+*  fctodplus["LHC-fixed-target"]=0.287
+*  fctods["LHC-fixed-target"]=0.086
+>  Copied for b quarks from SPS
+*  fbtobplus["LHC-fixed-target"]=0.4
+*  fbtob0["LHC-fixed-target"]=0.4
+*  fbtobc["LHC-fixed-target"]=0.
+
+Parameters of the target nucleus:
+* **Photon absorption cross-sections in pb** : $\sigma \gamma$ Abs["H"] = $10^{-14}$ (approximation obtained from NIST plots)
+* **Nucleus-proton cross-section in pb** : `Do[sigmaNucleus[Z]=If[Z=="H",42.5*10^9,53*10^9*anucleus[Z]^0.77],{Z,{"Mo","Fe","C","H"}}]`
+* **proton-proton cross-section in pb** : $\sigma$ pp["LHC-fixed-target"] = $42.5 \cdot 10^9$
+
 
 
 
