@@ -197,7 +197,7 @@ We have reduced the WorkingPrecision to 5 decimal
 
 ### Chapter: Computing the distributions of LLPs
 
-There is an empirical estimate of the angles below which the distribution  ~ $sin (\theta]) df/dE$. We copied this values from SPS as it depends on the type of experiment and $E_{CM}$.
+There is an empirical estimate of the angles below which the distribution  ~ $sin (\theta) df/dE$. We copied this values from SPS as it depends on the type of experiment and $E_{CM}$.
 
 * **$\mathbf{\theta}$ minExtrFacility["LHC-fixed-target", mode]** =` If[StringContainsQ[mode, "Pi0"] || StringContainsQ[mode, "Primakov"] || StringContainsQ[mode, "Eta"] || StringContainsQ[mode, "Rho0"] || StringContainsQ[mode, "Omega"], 0.5*10^-3., 10^-3.]; , {mode, modes}]`
 
