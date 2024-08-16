@@ -159,7 +159,7 @@ Then we added "LHC-fixed-target" to the list of beam dump facilities for the cal
 * **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp], 1], 1] // Flatten;`
 * **$\mathbf{\theta}$ NlistLight["LHC-fixed-target"] = $\mathbf{\theta}$ NlistB["LHC-fixed-target"]** =  `SortBy[Partition[Join[\[Theta]NlistLightTemp, Pi - \[Theta]NlistLightTemp], 1], 1] // Flatten;`
 
-The $\theta$ grids are defined in the same way as for LHC. NlistTemp is:
+The $\theta$ grids are defined in the same way as for LHC. $\theta$ NlistTemp is:
 * **$\mathbf{\theta}$ NlistTemp** = `Join[{10^-5., 3*10^-5.,(*6*10^-5.,*)6*10^-5., 10^-4., 2*10^-4., 4*10^-4., 6*10^-4., 10^-3., 2*10^-3., 3*10^-3., 4*10^-3., 5*10^-3., 6*10^-3., 8*10^-3., 9*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.55], 0.015}], {1.57}];`
 
 This grid is simetric around $\pi/2$, reducing the grid in the backwards direction could be implemented as for SPS.
