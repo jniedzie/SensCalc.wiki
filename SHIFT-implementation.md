@@ -137,7 +137,7 @@ Firstly, we had to define again a new facility and set its maximum energy:
 Then we added "LHC-fixed-target" to the list of beam dump facilities for the calculation of the center of mass energy:
 * **EcmFacility[Fac]** = `Sqrt[(EmaxFacility[Fac]+0.938)^2-(EmaxFacility[Fac]^2-0.938^2)],{Fac,{"Serpukhov","SPS","FermilabBD","ESS", "LHC-fixed-target"}}]`
 
-We defined also the **fragmentation fractions** of quarks into different mesons:
+### Fragmentation fractions of quarks into different mesons:
 >  Calculated with Pythia for c quarks
 *  fctod0["LHC-fixed-target"]= 0.593
 *  fctodplus["LHC-fixed-target"]=0.287
@@ -147,17 +147,35 @@ We defined also the **fragmentation fractions** of quarks into different mesons:
 *  fbtob0["LHC-fixed-target"]=0.4
 *  fbtobc["LHC-fixed-target"]=0.
 
-Parameters of the target nucleus:
+### Parameters of the target nucleus:
 * **Mass, A, Z** : `{mnucleus["H"],anucleus["H"],znucleus["H"]}={1.0078,1,1}`
 * **Photon absorption cross-sections in pb** : $\sigma \gamma$ Abs["H"] = $10^{-14}$ (approximation obtained from NIST plots)
 * **Nucleus-proton cross-section in pb** : `Do[sigmaNucleus[Z]=If[Z=="H",42.5*10^9,53*10^9*anucleus[Z]^0.77],{Z,{"Mo","Fe","C","H"}}]`
 * **proton-proton cross-section in pb** : $\sigma$ pp["LHC-fixed-target"] = $42.5 \cdot 10^9$
 
 
-In the section **Energy-angle grid for the distribution function** we defined:
+###  Energy-angle grid for the distribution function :
 * **ENlist["LHC-fixed-target"]** = `Join[With[{start = 0.02, end = EmaxFacility["LHC-fixed-target"]},NestWhileList[# + StepEtemp[#] &, start, # <= end &, 1, \[Infinity], -1]], {EmaxFacility["LHC-fixed-target"]}] // N;`. (implemented in the same way as the other experiments)
 * **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp], 1], 1] // Flatten;`
-* **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp],  1], 1] // Flatten;`
+* **$\mathbf{\theta}$ NlistLight["LHC-fixed-target"] = $\mathbf{\theta}$ NlistB["LHC-fixed-target"]** =  `SortBy[Partition[Join[\[Theta]NlistLightTemp, Pi - \[Theta]NlistLightTemp], 1], 1] // Flatten;`
+
+The $\theta$ grids are defined in the same way as for LHC. NlistTemp is:
+* **$\mathbf{\theta}$ NlistTemp** = `Join[{10^-5., 3*10^-5.,(*6*10^-5.,*)6*10^-5., 10^-4., 2*10^-4., 4*10^-4., 6*10^-4., 10^-3., 2*10^-3., 3*10^-3., 4*10^-3., 5*10^-3., 6*10^-3., 8*10^-3., 9*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.55], 0.015}], {1.57}];`
+
+This grid is simetric around $\pi/2$, reducing the grid in the backwards direction could be implemented as for SPS.
+
+We also implemented some absent distributions in the same way as they are implemented in other experiments:
+
+* `SimilarParticle["FCC-hh", "Bc"] = SimilarParticle["LHC", "Bc"] = SimilarParticle["SPS", "Bc"] = SimilarParticle["FermilabBD", "Bc"] = SimilarParticle["LHC-fixed-target", "Bc"] = "Bplus";`
+* `SimilarParticle["FCC-hh", "B0"] = SimilarParticle["LHC", "B0"] = SimilarParticle["SPS", "B0"] = SimilarParticle["FermilabBD", "B0"] = SimilarParticle["LHC-fixed-target", "B0"] = "Bplus";`
+* `SimilarParticle["FCC-hh", "Bs"] = SimilarParticle["LHC", "Bs"] = SimilarParticle["SPS", "Bs"] = SimilarParticle["FermilabBD", "Bs"] = SimilarParticle["LHC-fixed-target", "Bs"] = "Bplus";`
+* `SimilarParticle["FCC-hh", "tau"] = SimilarParticle["LHC", "tau"] = SimilarParticle["SPS", "tau"] = SimilarParticle["FermilabBD", "tau"] = SimilarParticle["LHC-fixed-target", "tau"] = "Ds";`
+
+###  Bremsstrahlung parameters :
+
+
+
+
 
 
 
