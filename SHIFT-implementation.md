@@ -148,13 +148,16 @@ We defined also the **fragmentation fractions** of quarks into different mesons:
 *  fbtobc["LHC-fixed-target"]=0.
 
 Parameters of the target nucleus:
+* **Mass, A, Z** : `{mnucleus["H"],anucleus["H"],znucleus["H"]}={1.0078,1,1}`
 * **Photon absorption cross-sections in pb** : $\sigma \gamma$ Abs["H"] = $10^{-14}$ (approximation obtained from NIST plots)
 * **Nucleus-proton cross-section in pb** : `Do[sigmaNucleus[Z]=If[Z=="H",42.5*10^9,53*10^9*anucleus[Z]^0.77],{Z,{"Mo","Fe","C","H"}}]`
 * **proton-proton cross-section in pb** : $\sigma$ pp["LHC-fixed-target"] = $42.5 \cdot 10^9$
 
 
-
-
+In the section **Energy-angle grid for the distribution function** we defined:
+* **ENlist["LHC-fixed-target"]** = `Join[With[{start = 0.02, end = EmaxFacility["LHC-fixed-target"]},NestWhileList[# + StepEtemp[#] &, start, # <= end &, 1, \[Infinity], -1]], {EmaxFacility["LHC-fixed-target"]}] // N;`. (implemented in the same way as the other experiments)
+* **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp], 1], 1] // Flatten;`
+* **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp],  1], 1] // Flatten;`
 
 
 
