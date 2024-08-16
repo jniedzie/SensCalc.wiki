@@ -173,9 +173,66 @@ We also implemented some absent distributions in the same way as they are implem
 
 ###  Bremsstrahlung parameters :
 
+ * `{pTmaxBrem["FermilabBD"],pTmaxBrem["SPS"],pTmaxBrem["LHC"],pTmaxBrem["FCC-hh"],pTmaxBrem["Serpukhov"],pTmaxBrem["ESS"],pTmaxBrem["LHC-fixed-target"]}={1.,1.,1.,1.,1.,1.,1.};`
+ * `{zMinBrem["FermilabBD"],zMinBrem["SPS"],zMinBrem["LHC"],zMinBrem["FCC-hh"],zMinBrem["Serpukhov"],zMinBrem["ESS"],zMinBrem["LHC-fixed-target"]}={0.1,0.1,0.005,0.001,0.1,0.4,0.005};` (same as for LHC)
+ * `{zMaxBrem["FermilabBD"],zMaxBrem["SPS"],zMaxBrem["LHC"],zMaxBrem["FCC-hh"],zMaxBrem["Serpukhov"],zMaxBrem["ESS"],zMaxBrem["LHC-fixed-target"]}={0.9,0.95,0.99,0.99,0.9,0.6,0.99};` (same as for LHC)
+
+### Boosting 
+
+We use the same boosting as for SPS and other beam dump experiments:
+
+* `datafinal = BoostedLLPsAngleEnergyData[DataBoosted, mLLP, If[MemberQ[{"LHC", "FCC-hh"}, Facility] == True, 1, 0]];`
+
+### Converting data Log[ $\theta$ ], Log[E] into PDF
+
+* **$\mathbf{\theta}$ listBinning["LHC"] = $\mathbf{\theta}$ listBinning["LHC-fixed-target"]** = `Join[{10^-6., 10^-5.,(*3*10^-5.,6*10^-5.,*)5*10^-5., 10^-4., 3*10^-4., 6*10^-4., 10^-3., 2*10^-3., 4*10^-3., 6*10^-3., 8*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2.], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.], 0.015}], Table[10^\[Theta]N, {\[Theta]N, Log10[1.02], Log10[Pi/2], 0.01}], {Pi/2}] // N // DeleteDuplicates // DeveloperToPackedArray;`
+
+We have used the same grid as LHC which starts from $10^{-6}$ and ends in $\pi/2$, we should try with the SPS grid which ends at $\pi$ (because beam dumps are not symmetric so the program may need a grid which covers all the angles instead of duplicating the values from 0 to $pi/2$ ) 
+
+### Chapter: Production via bremsstrahlung: PDF and normalization
+
+We have reduced the WorkingPrecision to 5 decimal
+
+* normdata = `ParallelTable[{mV, NIntegrate[distrbrem[mV, \[Theta]V, EV], {\[Theta]V, 0, \[Theta]maxBrem[Facility]}, {EV, eminbrem, Max[eminbrem, ELLPmaxBrem[Facility, mV, \[Theta]V]]}, WorkingPrecision -> 5]}, {mV, mVminFromBrem, mVmaxFromBrem, (mVmaxFromBrem - mVminFromBrem)/25}];`
+
+### Chapter: Computing the distributions of LLPs
+
+There is an empirical estimate of the angles below which the distribution  ~ $sin (\theta]) df/dE$. We copied this values from SPS as it depends on the type of experiment and $E_{CM}$.
+
+* **$\mathbf{\theta}$ minExtrFacility["LHC-fixed-target", mode]** =` If[StringContainsQ[mode, "Pi0"] || StringContainsQ[mode, "Primakov"] || StringContainsQ[mode, "Eta"] || StringContainsQ[mode, "Rho0"] || StringContainsQ[mode, "Omega"], 0.5*10^-3., 10^-3.]; , {mode, modes}]`
+
+### HNL from W, B, K, $\mu$, $\pi^{\pm}$
+
+Added "LHC-fixed-target". For W and B mixing there were including only LHC and FCC-hh. For K it was only included SPS. For  $\mu$ and $\pi$ charged only ESS was included.
 
 
+## DP sensitivity.nb
+
+Added "LHC-fixed-target" with the same factor `kfactorNLO = 1.7` as SPS.
+
+* $\sigma$ DrellYanData[Facility_] `:= Block[{},dat = Import[FileNameJoin[{directory["Production weights"], "sigmaDrellYan_DP_" <> Facility <> ".txt"}], "Table"]; MinMaxMassesDrellYan[Facility] = {Min[dat[[All, 1]]], Max[dat[[All, 1]]]}; int[ma_] = If[MinMaxMassesDrellYan[Facility][[1]] <= ma <= MinMaxMassesDrellYan[Facility][[2]], Evaluate[10^(Interpolation[{Log10[#[[1]]], Log10[#[[2]] + 10^-90]} & /@ dat, InterpolationOrder -> 1][Log10[ma]])], 0]; PmotherToLLP[mLLP_, \[Epsilon]2_, "DrellYan", Facility] = If[Facility == "SPS" || Facility == "LHC-fixed-target", kfactorNLO, 1]*\[Epsilon]2*int[mLLP]/\[Sigma]pNucleonInpb[Atarget]]`
+
+## Scalar sensitivity.nb
+
+### Fragmentation fractions
+
+Copied from SPS:
+
+* fbtobplus["LHC-fixed-target"] = 0.4;
+* fbtob0["LHC-fixed-target"] = 0.4;
+* fbtobs["LHC-fixed-target"] = 0.1; 
+* fstokplus["LHC-fixed-target"] = 0.5;
+* fstok0l["LHC-fixed-target"] = 0.25;
+
+### Production weights
+
+The same procedure as in SPS for "K-mixing":
+
+* **PmotherToLLP[mLLP_, $\theta$ 2_, BrhToSS_, "K-mixing", "LHC-fixed-target"]** =`\[Theta]2*(fstokplus["LHC-fixed-target"]*intProd["KplustoPiS.dat", mSM["Kplus"], mSM["PiPlus"]] + fstok0l["LHC-fixed-target"]*intProd["K0LtoPiS.dat", mSM["Kplus"], mSM["PiPlus"]]);`
 
 
+### Cross sections, acceptances
+Adapted code including "LHC-fixed-target" in K-mixing.
 
+* **ProbMother["K-mixing"]** = `If[FacilityGivenExperiment == "SPS" || FacilityGivenExperiment == "LHC-fixed-target", fractionDecayInFlightKplusKminus, 0.];`
 
