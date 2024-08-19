@@ -162,16 +162,13 @@ Then we added "LHC-fixed-target" to the list of beam dump facilities for the cal
 
 ###  Energy-angle grid for the distribution function :
 * **ENlist["LHC-fixed-target"]** = `Join[With[{start = 0.02, end = EmaxFacility["LHC-fixed-target"]},NestWhileList[# + StepEtemp[#] &, start, # <= end &, 1, \[Infinity], -1]], {EmaxFacility["LHC-fixed-target"]}] // N;`. (implemented in the same way as the other experiments)
-* **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp], 1], 1] // Flatten;`
-* **$\mathbf{\theta}$ NlistLight["LHC-fixed-target"] = $\mathbf{\theta}$ NlistB["LHC-fixed-target"]** =  `SortBy[Partition[Join[\[Theta]NlistLightTemp, Pi - \[Theta]NlistLightTemp], 1], 1] // Flatten;`
 
-The $\theta$ grids are defined in the same way as for LHC:
-* **$\mathbf{\theta}$ NlistTemp** = 
+The $\theta$ grids are defined in the same way as for SPS, denser in the forward direction:
+* **$\mathbf{\theta}$ Nlist** = **$\mathbf{\theta}$ NlistLight** =
 ```
-Join[{10^-5., 3*10^-5.,(*6*10^-5.,*)6*10^-5., 10^-4., 2*10^-4., 4*10^-4., 6*10^-4., 10^-3., 2*10^-3., 3*10^-3., 4*10^-3., 5*10^-3., 6*10^-3., 8*10^-3., 9*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.55], 0.015}], {1.57}];
+Join[{10^-5., 5*10^-5., 10^-4., 3*10^-4., 6*10^-4., 10^-3., 2*10^-3., 4*10^-3., 6*10^-3., 8*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.8], 0.05}], {0.85, 0.95, 1.05, 1.2, 1.4, 1.6, 1.9, 2.2, 2.4, 2.7, 3.,Pi}] // N;
 ```
 
-This grid is symmetric around $\pi/2$, reducing the grid in the backward direction could be implemented as for SPS.
 
 We also implement particles in the same way as they are implemented in other experiments:
 
@@ -194,9 +191,9 @@ We use the same boosting as for SPS and other beam dump experiments:
 
 ### Converting data Log[ $\theta$ ], Log[E] into PDF
 
-* **$\mathbf{\theta}$ listBinning["LHC"] = $\mathbf{\theta}$ listBinning["LHC-fixed-target"]** = `Join[{10^-6., 10^-5.,(*3*10^-5.,6*10^-5.,*)5*10^-5., 10^-4., 3*10^-4., 6*10^-4., 10^-3., 2*10^-3., 4*10^-3., 6*10^-3., 8*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2.], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.], 0.015}], Table[10^\[Theta]N, {\[Theta]N, Log10[1.02], Log10[Pi/2], 0.01}], {Pi/2}] // N // DeleteDuplicates // DeveloperToPackedArray;`
+* ** $\mathbf{\theta}$ listBinning["LHC-fixed-target"]** = `Join[{10^-6., 10^-5.,(*3*10^-5.,6*10^-5.,*), 10^-4., 5*10^-4., 10^-3., 2*10^-3., 4*10^-3., 6*10^-3., 8*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[Pi], 0.015}], {Pi}] // N // DeleteDuplicates // Developer`ToPackedArray;`
 
-We have used the same grid as LHC which starts from $10^{-6}$ and ends in $\pi/2$, we should try with the SPS grid which ends at $\pi$ (because beam dumps are not symmetric so the program may need a grid which covers all the angles instead of duplicating the values from 0 to $pi/2$ ) 
+We have used the same grid as SPS which starts from $10^{-6}$ and ends in $\pi$, but it is denser in the forward direction.
 
 ### Chapter: Production via bremsstrahlung: PDF and normalization
 
