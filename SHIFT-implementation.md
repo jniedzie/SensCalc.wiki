@@ -1,19 +1,20 @@
 
 # SHIFT implementation in SensCalc
-This document is a guide with the steps followed for implementing SHIFT in SensCalc which include all the changes which were done in the SensCalc code (parameters guessed, functions modified etc.).
+
+This document lists all the changes in the SensCalc code made to implement the SHIFT@LHC setup (parameters chosen, functions modified, etc.).
 
 
 ***
 
 ## codes/experiments.nb
 
-In this notebook the facilities and experiments are defined, including their **geometry, materials, luminosity** (or particles in the target for beam dump experiments) and **cross sections**.
+In this notebook, the facilities and experiments are defined, including their **geometry, materials, luminosity** (or particles in the target for beam dump experiments), and **cross sections**.
 
-We defined a new facility named as "LHC-fixed-target" and a new experiment "SHIFT-muon-chamber" (we assumed no HCAL or ECAL for the moment, only Muon System).  
+We defined a new facility named "LHC-fixed-target" and a new experiment called "SHIFT-muon-chamber" (we assumed no HCAL or ECAL for the moment, only Muon System).  
 
 ### Facility parameters
 
-We started modifying the section: **SM particles production cross-sections  at various facilities.** For "LHC-fixed-target" we added cross sections and average multiplicities for various processed based on Pythia calculations for SHIFT with a $E_{CM} = 113$ GeV (the settings used for these calculations also reproduced the results for LHC, SPS... but they may be modified by almost a factor of 2 to see how the limits change).
+We started modifying the section: **SM particles production cross-sections at various facilities.** For "LHC-fixed-target" we added cross sections and average multiplicities for various processes based on Pythia calculations for SHIFT with a $E_{CM} = 113$ GeV (the settings used for these calculations also reproduced the results for LHC, SPS... but they may be modified by almost a factor of 2 to see how the limits change).
 
  **General cross sections**:
 
@@ -34,7 +35,7 @@ We started modifying the section: **SM particles production cross-sections  at v
 * PppToUpsilonFacility["LHC-fixed-target"] = 0
 * PppToPhiFacility["LHC-fixed-target"] = 0.074
 
-Finally we add the **maximum energy available in the facility** wich corresponds to the kinetic energy carried by the proton beam which collides into the target:
+Finally, we add the **maximum energy available in the facility** which corresponds to the kinetic energy carried by the proton beam which collides into the target:
 
 * EmaxFacility["LHC-fixed-target"] = 7000 GeV
 
@@ -42,20 +43,20 @@ Finally we add the **maximum energy available in the facility** wich corresponds
 
 In the section: **Implementation of the experiments: geometry and cross-sections**, we added a new subsection **SHIFT@LHC** where we defined the geometry of our experiment.
 
-The first variable set up is **explistshift = {"SHIFT-muon-chamber"}** which is a list of the possible different configurations of the experiment, in our case we defined only one and the name is due to the fact that we took into account only the muon stations for a first easier approach.
+The first variable defined is **explistshift = {"SHIFT-muon-chamber"}**, which is a list of the possible different configurations of the experiment. In our case we defined only one, using only muon stations for the first, simplest case.
 
-We continued defining the following general geometric variables: 
-* **DetectorPlaneOrientationExperiment** = "Transverse" (in relation with the beamline)
+We continued defining the following general geometric variables:
+* **DetectorPlaneOrientationExperiment** = "Transverse" (relative to the beamline)
 * **FacilityExperiment** = "LHC-fixed-target"
-* **GeometryExperiment** = "Annular cylinder" (it means a cylinder with a cylindric hole inside, basically the form of CMS, this geometry is pre-defined in the framework).
+* **GeometryExperiment** = "Annular cylinder" (a cylinder with a cylindric hole inside, basically the form of CMS, this geometry is pre-defined in the framework).
 
 The important distances for the **decay volume** are also defined:
-* **zToDecayVolumeExperiment** = 0.01 m (the decay volume starts right next to the p-target collision point, we set 0.01 m for avoiding a bug in the acceptances calculation and because the distance to the detector is large (160 m), but this value can be set lower.
-* **dxDecayVolumeExperiment = dyDecayVolumeExperiment** = 0 (because our geometry is not a box neither a cylinder with the detector plane parallel to the beamline)
-* **dzDecayVolumeExperiment** = 149.0 m ($\sim$ distance between the collision point and the detector: 160 - 21.6 / 2 = 149.2 m, we also substract 0.2 m to avoid bugs in acceptances calculations but again, this value can be reduced)
-* **xToDecayVolumeCenterExperiment = yToDecayVolumeCenterExperiment** = 0 (these are the distances between the beamline and the center of the decay volume, we set them to zero but in reality the beam would be extracted from the beamline to collide into the target at some small transversal distance)
+* **zToDecayVolumeExperiment** = 0.01 m (the decay volume starts right next to the p-target collision point, but we set 0.01 m to avoid a bug in the acceptances calculation and because the distance to the detector is large, ~160 m).
+* **dxDecayVolumeExperiment = dyDecayVolumeExperiment** = 0 (because our geometry is not a box nor a cylinder with the detector plane parallel to the beamline)
+* **dzDecayVolumeExperiment** = 149.0 m ($\sim$ distance between the collision point and the detector, subtracting half the size of CMS: 160 - 21.6 / 2 = 149.2 m. We also subtract 0.2 m to avoid bugs in acceptances calculations - this value can be reduced)
+* **xToDecayVolumeCenterExperiment = yToDecayVolumeCenterExperiment** = 0 (these are the distances between the beamline and the center of the decay volume, we set them to zero but in reality, the beam would collide at the target at some small transversal distance)
 * **RinnerDecayVolumeExperiment** = 0.01 m (to avoid bugs in acceptances calculations)
-* **RouterDecayVolumeExperiment** = 10 m (we  asumed a  20  m  diameter, more  than  CMS  whole  diameter  (15 m),but other  values  must  be also checked)
+* **RouterDecayVolumeExperiment** = 10 m (we assumed a  20  m  diameter, more  than  CMS  whole  diameter  of 15 m - other  values  to be checked)
 * **DecayVolumeAsDetectorExperiment** = "False" (the decay volume is not a detector)
 
 Then, the **detector** variables are set up:
@@ -63,29 +64,29 @@ Then, the **detector** variables are set up:
 * **dzDetectorExperiment** = 21.6 m (length of CMS)
 * **xToDetectorCenterExperiment = yToDetectorCenterExperiment** = 0 (transversal coordinates of the center of the detector)
 * **zToDetectorCenterExperiment** = 160 m (longitudinal coordinate of the center of the detector)
-* **RinnerDetectorExperiment** = 1 m (this value corresponds to the first layers of the endcaps of the muon system. Particles with an $eta=2.4$ would impact these layers and we expect to detect them)
-* **RouterDetectorExperiment** = 7.5 m (radious of CMS)
+* **RinnerDetectorExperiment** = 1 m (this value corresponds to the innermost layers of the endcaps of the muon system. Particles with an $eta=2.4$ would impact these layers and we expect to detect them)
+* **RouterDetectorExperiment** = 7.5 m (radius of CMS)
 
-Now we defined the magnet in CMS, as we want to take into account the effect of the magnet in the muon system, which is a residual effect (the muon system is out of the magnet), we will define its parameters in a way that we obtain a mean magnetic field in the whole sistem which corresponds to reality.
+Next, we define the magnetic field of CMS. The muon system is outside of the magnet, thus the mean magnetic field in this region is smaller than for the tracker/calorimeters.
 
 * **DipoleMagnetOptionExperiment** = "True" (CMS has a dipole magnet)
-* **zMagnetMinExperiment** = 149.2 & **zMagnetMaxExperiment** = 170 .8 (this distances corresponds to the whole length of CMS and are not real for the magnet but we want a mean magnetic field in the whole system)
-* **MagneticFieldExperiment** = 1 T (this corresponds to the mean field that we assume. In reality, there are regions with a magnetic field from 0 to 1.8 T depending on the material, so the effect of selecting other values should be checked)
+* **zMagnetMinExperiment** = 149.2 & **zMagnetMaxExperiment** = 170 .8 (these distances correspond to the whole length of CMS and are not real for the magnet but we want a mean magnetic field in the whole system)
+* **MagneticFieldExperiment** = 1 T (this corresponds to the mean field we assume. In reality, there are regions with a magnetic field from 0 to 1.8 T depending on the material, so the effect of selecting other values should be checked and later full simulation should be used)
 
-We also set the values for the calorimeter variables:
-* **ECALoptionExperiment** = "False" (we assume there is not ECAL)
+We also assume there is no ECAL:
+* **ECALoptionExperiment** = "False"
 * **zECALminExperiment** = 0
 
-Finally, we have to choose a plane where the particles should point to be detected, normally the other experiemnts use the final plane of the detector. For SHIFT, a distance near the first layers would be enough to reconstruct the track of a particle, so we used the middle of the deetctor as a conservative first approach, other values should be revised)
+Finally, we have to choose a plane where the particles should point to be detected. Other experiments use the final plane of the detector. For SHIFT, a distance near the first layers would be enough to reconstruct the track of a particle, so we used the middle of the detector as a conservative first approach - other values should be revised).
 
 * **xLongMuonPlaneExperiment** = xLongMaxDetectorExperiment - 21.6/2 (this is for muons and corresponds to the middle of the detector)
 * **xLongNonMuonPlaneExperiment** = xLongMaxDetectorExperiment[exp] - 21.6/2 (the same criteria)
 
-The last variables is the detectable particles in our experiment, we use the main list of particles defined in the framework but eliminating the photon, the long-lived neutral kaon and the neutron (antineutron):
+The last variables are the detectable particles in our experiment - we use the main list of particles defined in the framework but eliminate the photon, the long-lived neutral kaon, and the neutron (antineutron):
 * **DetectablePDGsExperiment** = detectablepdgs - {22., 130., 2112., -2112.}
 
-Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 22., 11., -11., 13., -13., 211., -211., 130., 321., -321., 2112., -2112., 2212., -2212.}. Which corresponds to (the ones in cursive are the substracted ones):
-> *   the quarks and antiquarks except the top.
+Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 22., 11., -11., 13., -13., 211., -211., 130., 321., -321., 2112., -2112., 2212., -2212.}. Which corresponds to (the ones in cursive are the subtracted ones):
+> *   the quarks and antiquarks except for the top.
 > *   the gluon.
 > *   _the photon_.
 > *   electron (antielectron).
@@ -96,11 +97,11 @@ Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 
 > *   _neutron (antineutron)_.
 > *   proton(antiproton).
 
-### Cross section variables
+### Cross-section variables
 
-* **NPOTexperiment** = $30 \cdot 10^3 \times \sigma$ ppInpbFacility["LHC-fixed-target"] (Which corresponds to 1% of LHC Run4 luminosity)
+* **NPOTexperiment** = $30 \cdot 10^3 \times \sigma$ ppInpbFacility["LHC-fixed-target"] (Which corresponds to 1% of HL-LHC luminosity)
 * **AtargetExperiment** = 1 (atomic number of the target, in our case Hydrogen)
-* **CascadeFactorbb = CascadeFactorcc** = 1 (this factors take into account the quarks produced in secondary interactions with the material, setting them to 1 means that there are not quarks produced in secondary interactions. This is not true, but for an estimation pf the exact number of quarks that could be produced in the different materials between traget and detector, a whole simulation of the geometry, including materials would be needed)
+* **CascadeFactorbb = CascadeFactorcc** = 1 (these factors take into account the quarks produced in secondary interactions with the material - setting them to 1 means that there are no quarks produced in secondary interactions. This is not true, but for an estimation of the exact number of quarks that could be produced in the different materials between the target and detector, a whole simulation of the geometry, including materials would be needed)
 
 ***
 
@@ -108,20 +109,25 @@ Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 
 
 This notebook calculates the acceptance for a model of LLP and an experiment. It uses the information defined in the previous notebook.
 
-Firstly, we defined the energy grid, which we supposed to be the same as for LHC (same maximum energy). It sums 3 lists, the first one with some fixed values between 0.005 and 5 (GeV), the second one is generated between 5.5 and 1100 with logarithmically spaced values; and the third one is between 1100 and the maximum energy, also logarithmically spaced.
+Firstly, we defined the energy grid, which we supposed to be the same as for LHC (same maximum energy). It sums 3 lists, the first one with fixed values between 0.005 and 5 GeV, the second one is generated between 5.5 and 1100 with logarithmically spaced values, and the third one is between 1100 and the maximum energy, also logarithmically spaced.
 
-* **ELLPvaluesFacility["LHC-fixed-target"]** = `Join[{0.005,0.01,0.021,0.05,0.1,0.25,0.5,0.75,1.,1.5,2.,2.5,3.,3.5,4.,4.5,5.},Table[10^ELLP,{ELLP,Log10[5.5],Log10[1000],(Log10[1000]-Log10[5.5])/50}],Table[10^ELLP,{ELLP,Log10[1100.],Log10[EmaxFacility["LHC-fixed-target"]],(Log10[EmaxFacility["LHC-fixed-target"]]-Log10[1100.])/30}]]//N `
+* **ELLPvaluesFacility["LHC-fixed-target"]** = 
+```
+Join[{0.005,0.01,0.021,0.05,0.1,0.25,0.5,0.75,1.,1.5,2.,2.5,3.,3.5,4.,4.5,5.},
+Table[10^ELLP,{ELLP,Log10[5.5],Log10[1000],(Log10[1000]-Log10[5.5])/50}],
+Table[10^ELLP,{ELLP,Log10[1100.],Log10[EmaxFacility["LHC-fixed-target"]],(Log10[EmaxFacility["LHC-fixed-target"]]-Log10[1100.])/30}]]//N
+```
 
-The $\theta$ and z grids are atomathically generated as for the rest of the experiments, using the values from codes/experiments.nb.
+The $\theta$ and z grids are automatically generated as for the rest of the experiments, using the values from codes/experiments.nb.
 
-In the section **Azimuthal acceptance calculations**, the decay volume is calculated using the azimutal acceptance, we had to reduce the Nintegrate (Mathematica numerical integration function) WorkingPrecision (16 decimal digits by default) to 5, because it did not converge, presumably because of the large decay volume.
+In the section **Azimuthal acceptance calculations**, the decay volume is calculated using the azimuthal acceptance. We had to reduce the Nintegrate (Mathematica numerical integration function) WorkingPrecision (16 decimal digits by default) to 5, because it did not converge, presumably because of the large decay volume.
 * `NIntegrate[2*Pi*azacc[th, z]*Sin[th] z^2/Cos[th]^3, {th, thgrid[[1]], thgrid[[-1]]}, {z, zgrid[[1]], zgrid[[-1]]}, WorkingPrecision -> 5] `
 
 In the section **Mass range for the acceptance computation**, we added "LHC-fixed-target" in the same way as LHC for the grid of available masses of Scalars and HNL (for other facilities, a lower upper bound is set because heavier particles can not be produced with the available energy) : 
 * **mLLPlist["Scalar"]** = `If[MemberQ[{"LHC","FCC-hh", "LHC-fixed-target"},FacilityGivenExperiment]==False,Select[mLLPlistTemp["Scalar"],#<=5.1&],mLLPlistTemp["Scalar"]]`
 * **mLLPlist[LLP]** = `If[MemberQ[{"LHC", "FCC-hh", "LHC-fixed-target"}, FacilityGivenExperiment] == False, Select[mLLPlistTemp[LLP], # <= 5.3 &], mLLPlistTemp[LLP]];, {LLP, {"HNL-mixing-e", "HNL-mixing-mu", "HNL-mixing-tau"}}`
 
-Finally we reduced the value of ivaltest, the number of total simulated decays, for all the experiments to be able to run quickly the notebook:
+Finally, we reduced the value of "ivaltest" (the number of total simulated decays) for all the experiments to be able to run the notebook quickly. This value should be increased again for the final results to XXX to achieve reasonable precision.
 * **ivaltest**=`If[GivenExperiment=="SHiNESS",10^4,If[GivenExperiment=="SHIFT-muon-chamber",100,100]];`
 
 ***
@@ -131,7 +137,7 @@ Finally we reduced the value of ivaltest, the number of total simulated decays, 
 This notebook computes the distribution of LLPs depending on (m, $\theta$ ,E).
 
 Firstly, we had to define again a new facility and set its maximum energy:
-* **FacilitiesList** = {"FermilabBD","SPS","LHC","FCC-hh","Serpukhov","ESS", "LHC-fixed-target"}
+* **FacilitiesList** = `{"FermilabBD","SPS","LHC","FCC-hh","Serpukhov","ESS", "LHC-fixed-target"}`
 * **EmaxFacility["LHC-fixed-target"]** = 7000 GeV
 
 Then we added "LHC-fixed-target" to the list of beam dump facilities for the calculation of the center of mass energy:
@@ -159,12 +165,15 @@ Then we added "LHC-fixed-target" to the list of beam dump facilities for the cal
 * **$\mathbf{\theta}$ Nlist["LHC-fixed-target"]** = `SortBy[Partition[Join[\[Theta]NlistTemp, Pi - \[Theta]NlistTemp], 1], 1] // Flatten;`
 * **$\mathbf{\theta}$ NlistLight["LHC-fixed-target"] = $\mathbf{\theta}$ NlistB["LHC-fixed-target"]** =  `SortBy[Partition[Join[\[Theta]NlistLightTemp, Pi - \[Theta]NlistLightTemp], 1], 1] // Flatten;`
 
-The $\theta$ grids are defined in the same way as for LHC. $\theta$ NlistTemp is:
-* **$\mathbf{\theta}$ NlistTemp** = `Join[{10^-5., 3*10^-5.,(*6*10^-5.,*)6*10^-5., 10^-4., 2*10^-4., 4*10^-4., 6*10^-4., 10^-3., 2*10^-3., 3*10^-3., 4*10^-3., 5*10^-3., 6*10^-3., 8*10^-3., 9*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.55], 0.015}], {1.57}];`
+The $\theta$ grids are defined in the same way as for LHC:
+* **$\mathbf{\theta}$ NlistTemp** = 
+```
+Join[{10^-5., 3*10^-5.,(*6*10^-5.,*)6*10^-5., 10^-4., 2*10^-4., 4*10^-4., 6*10^-4., 10^-3., 2*10^-3., 3*10^-3., 4*10^-3., 5*10^-3., 6*10^-3., 8*10^-3., 9*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.5], 0.025}], Table[10^\[Theta]N, {\[Theta]N, Log10[0.52], Log10[1.55], 0.015}], {1.57}];
+```
 
-This grid is simetric around $\pi/2$, reducing the grid in the backwards direction could be implemented as for SPS.
+This grid is symmetric around $\pi/2$, reducing the grid in the backward direction could be implemented as for SPS.
 
-We also implemented some absent distributions in the same way as they are implemented in other experiments:
+We also implement particles in the same way as they are implemented in other experiments:
 
 * `SimilarParticle["FCC-hh", "Bc"] = SimilarParticle["LHC", "Bc"] = SimilarParticle["SPS", "Bc"] = SimilarParticle["FermilabBD", "Bc"] = SimilarParticle["LHC-fixed-target", "Bc"] = "Bplus";`
 * `SimilarParticle["FCC-hh", "B0"] = SimilarParticle["LHC", "B0"] = SimilarParticle["SPS", "B0"] = SimilarParticle["FermilabBD", "B0"] = SimilarParticle["LHC-fixed-target", "B0"] = "Bplus";`
@@ -193,24 +202,36 @@ We have used the same grid as LHC which starts from $10^{-6}$ and ends in $\pi/2
 
 We have reduced the WorkingPrecision to 5 decimal
 
-* normdata = `ParallelTable[{mV, NIntegrate[distrbrem[mV, \[Theta]V, EV], {\[Theta]V, 0, \[Theta]maxBrem[Facility]}, {EV, eminbrem, Max[eminbrem, ELLPmaxBrem[Facility, mV, \[Theta]V]]}, WorkingPrecision -> 5]}, {mV, mVminFromBrem, mVmaxFromBrem, (mVmaxFromBrem - mVminFromBrem)/25}];`
+* normdata = 
+```
+ParallelTable[{mV, 
+NIntegrate[distrbrem[mV, \[Theta]V, EV], {\[Theta]V, 0, \[Theta]maxBrem[Facility]}, 
+{EV, eminbrem, Max[eminbrem, ELLPmaxBrem[Facility, mV, \[Theta]V]]}, WorkingPrecision -> 5]}, 
+{mV, mVminFromBrem, mVmaxFromBrem, (mVmaxFromBrem - mVminFromBrem)/25}];
+```
 
 ### Chapter: Computing the distributions of LLPs
 
-There is an empirical estimate of the angles below which the distribution  ~ $sin (\theta) df/dE$. We copied this values from SPS as it depends on the type of experiment and $E_{CM}$.
+There is an empirical estimate of the angles below which the distribution is ~ $sin (\theta) df/dE$. We copied these values from SPS as it depends on the type of experiment and $E_{CM}$.
 
 * **$\mathbf{\theta}$ minExtrFacility["LHC-fixed-target", mode]** =` If[StringContainsQ[mode, "Pi0"] || StringContainsQ[mode, "Primakov"] || StringContainsQ[mode, "Eta"] || StringContainsQ[mode, "Rho0"] || StringContainsQ[mode, "Omega"], 0.5*10^-3., 10^-3.]; , {mode, modes}]`
 
 ### HNL from W, B, K, $\mu$, $\pi^{\pm}$
 
-Added "LHC-fixed-target". For W and B mixing there were including only LHC and FCC-hh. For K it was only included SPS. For  $\mu$ and $\pi$ charged only ESS was included.
+Added "LHC-fixed-target". For W and B mixing only LHC and FCC-hh were included. For K only SPS was included. For $\mu$ and $\pi$ charged only ESS was included.
 
 
 ## DP sensitivity.nb
 
 Added "LHC-fixed-target" with the same factor `kfactorNLO = 1.7` as SPS.
 
-* $\sigma$ DrellYanData[Facility_] `:= Block[{},dat = Import[FileNameJoin[{directory["Production weights"], "sigmaDrellYan_DP_" <> Facility <> ".txt"}], "Table"]; MinMaxMassesDrellYan[Facility] = {Min[dat[[All, 1]]], Max[dat[[All, 1]]]}; int[ma_] = If[MinMaxMassesDrellYan[Facility][[1]] <= ma <= MinMaxMassesDrellYan[Facility][[2]], Evaluate[10^(Interpolation[{Log10[#[[1]]], Log10[#[[2]] + 10^-90]} & /@ dat, InterpolationOrder -> 1][Log10[ma]])], 0]; PmotherToLLP[mLLP_, \[Epsilon]2_, "DrellYan", Facility] = If[Facility == "SPS" || Facility == "LHC-fixed-target", kfactorNLO, 1]*\[Epsilon]2*int[mLLP]/\[Sigma]pNucleonInpb[Atarget]]`
+* $\sigma$ DrellYanData[Facility_] 
+```
+:= Block[{},dat = Import[FileNameJoin[{directory["Production weights"], "sigmaDrellYan_DP_" <> Facility <> ".txt"}], "Table"];
+MinMaxMassesDrellYan[Facility] = {Min[dat[[All, 1]]], Max[dat[[All, 1]]]}; 
+int[ma_] = If[MinMaxMassesDrellYan[Facility][[1]] <= ma <= MinMaxMassesDrellYan[Facility][[2]], Evaluate[10^(Interpolation[{Log10[#[[1]]], Log10[#[[2]] + 10^-90]} & /@ dat, InterpolationOrder -> 1][Log10[ma]])], 0]; 
+PmotherToLLP[mLLP_, \[Epsilon]2_, "DrellYan", Facility] = If[Facility == "SPS" || Facility == "LHC-fixed-target", kfactorNLO, 1]*\[Epsilon]2*int[mLLP]/\[Sigma]pNucleonInpb[Atarget]]
+```
 
 ## Scalar sensitivity.nb
 
@@ -228,7 +249,11 @@ Copied from SPS:
 
 The same procedure as in SPS for "K-mixing":
 
-* **PmotherToLLP[mLLP_, $\theta$ 2_, BrhToSS_, "K-mixing", "LHC-fixed-target"]** =`\[Theta]2*(fstokplus["LHC-fixed-target"]*intProd["KplustoPiS.dat", mSM["Kplus"], mSM["PiPlus"]] + fstok0l["LHC-fixed-target"]*intProd["K0LtoPiS.dat", mSM["Kplus"], mSM["PiPlus"]]);`
+* **PmotherToLLP[mLLP_, $\theta$ 2_, BrhToSS_, "K-mixing", "LHC-fixed-target"]** =
+```
+\[Theta]2*(fstokplus["LHC-fixed-target"]*intProd["KplustoPiS.dat", mSM["Kplus"], mSM["PiPlus"]] + 
+fstok0l["LHC-fixed-target"]*intProd["K0LtoPiS.dat", mSM["Kplus"], mSM["PiPlus"]]);
+```
 
 
 ### Cross sections, acceptances
