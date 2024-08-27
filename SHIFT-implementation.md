@@ -220,14 +220,14 @@ Added "LHC-fixed-target". For W and B mixing only LHC and FCC-hh were included. 
 
 ## DP sensitivity.nb
 
-Added "LHC-fixed-target" with the same factor `kfactorNLO = 1.7` as SPS.
+Added "LHC-fixed-target" with the same factor `kfactorNLO = 1` as LHC, because it has only been calculated for SPS and there is not a good estimation for our experiment.
 
 * $\sigma$ DrellYanData[Facility_] 
 ```
 := Block[{},dat = Import[FileNameJoin[{directory["Production weights"], "sigmaDrellYan_DP_" <> Facility <> ".txt"}], "Table"];
 MinMaxMassesDrellYan[Facility] = {Min[dat[[All, 1]]], Max[dat[[All, 1]]]}; 
 int[ma_] = If[MinMaxMassesDrellYan[Facility][[1]] <= ma <= MinMaxMassesDrellYan[Facility][[2]], Evaluate[10^(Interpolation[{Log10[#[[1]]], Log10[#[[2]] + 10^-90]} & /@ dat, InterpolationOrder -> 1][Log10[ma]])], 0]; 
-PmotherToLLP[mLLP_, \[Epsilon]2_, "DrellYan", Facility] = If[Facility == "SPS" || Facility == "LHC-fixed-target", kfactorNLO, 1]*\[Epsilon]2*int[mLLP]/\[Sigma]pNucleonInpb[Atarget]]
+PmotherToLLP[mLLP_, \[Epsilon]2_, "DrellYan", Facility] = If[Facility == "SPS", kfactorNLO, 1]*\[Epsilon]2*int[mLLP]/\[Sigma]pNucleonInpb[Atarget]]
 ```
 
 ## Scalar sensitivity.nb
