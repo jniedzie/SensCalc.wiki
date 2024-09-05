@@ -13,7 +13,10 @@
 
 This document details all the modifications made to the SensCalc code for implementing the SHIFT@LHC setup, including the parameters selected and the functions altered. The document is organized into sections, with each section explaining the specific changes made to the corresponding SensCalc notebook. To fully comprehend these changes, it is recommended to first review the SensCalc documentation, as well as the report from this work, which is available in [https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf)
 
-
+The models completely modified for including SHIFT are: Dark Photons, Dark Scalars, and ALPs-fermions. For including SHIFT in other models one should check the sensitivity notebook of the given model and do some modifications:
+*  Add "LHC-fixed-target" to the facilities list. Search for "LHC" in the notebook and check if some extra facility parameters need to be defined.
+*  Check if the production channels for the given model have all the parameters correctly defined. For instance, there is a production channel "Photon fusion" which has not been modified for SHIFT and it is used in ALPs-photons.
+*  Produce Drell-Yan files for that model or any other new required external file. Normally only Drell-Yan production needs to be computed externally, and the mesons production is computed in SensCalc (The files for meson's distributions are shared between models so there is not necessary to produce them again).
 ***
 
 ## codes/experiments.nb
@@ -48,10 +51,10 @@ We started modifying the section: **SM particles production cross-sections at va
 
 Apart from the ones listed, there were also defined:
 
-* AtargetExperiment = 1 (Atomic number of the target element)
-* CascadeFactorbb = 1; CascadeFactorcc = 1
+* **AtargetExperiment** = 1 (Atomic number of the target element)
+* **CascadeFactorbb = CascadeFactorcc** = 1 (these factors take into account the quarks produced in secondary interactions with the material - setting them to 1 means that there are no quarks produced in secondary interactions. This is not true, but for an estimation of the exact number of quarks that could be produced in the different materials between the target and detector, a whole simulation of the geometry, including materials would be needed).
 
-There is also defined the number of protons on target "NPOTexperiment", which represents the effective number of protons that are directed onto the fixed target over a period of time. It is calculated internally assuming 1\% of the HL-LHC luminosity would be collected by SHIFT:
+There is also defined the number of protons on target **NPOTexperiment**, which represents the effective number of protons that are directed onto the fixed target over a period of time. It is calculated internally assuming 1\% of the HL-LHC luminosity would be collected by SHIFT:
 
 $$
 \text{NPOT} = \text{luminosity} \times \text{cross section} = \frac{1}{100}\cdot \text{LHChighLumi} \times \sigma \text{ppInpbFacility} = 1.275 \cdot 10^{15}
@@ -59,7 +62,7 @@ $$
 
 Finally, we add the **maximum energy available in the facility** which corresponds to the kinetic energy carried by the proton beam which collides into the target and is used to calculate the center of mass energy.:
 
-* EmaxFacility["LHC-fixed-target"] = 7000 GeV
+* **EmaxFacility["LHC-fixed-target"]** = 7000 GeV
 
 ### Geometric variables
 
@@ -80,11 +83,13 @@ The important distances for the **decay volume** are also defined:
 * **zToDecayVolumeExperiment** = 
      +   "SHIFT-empty-decay-volume" and "SHIFT-muon" : 0.0001 m (the decay volume starts right next to the p-target collision point, but we set 0.0001 m to avoid a bug in the acceptances calculation).
      +  "SHIFT-non-muon" = 144.2 m (which corresponds to the distance 5 m before the beginning of CMS).
-* **dxDecayVolumeExperiment = dyDecayVolumeExperiment** : 0 (because our geometry is not a box nor a cylinder with the detector plane parallel to the beamline)
-* **dzDecayVolumeExperiment** = 149.0 m ($\sim$ distance between the collision point and the detector, subtracting half the size of CMS: 160 - 21.6 / 2 = 149.2 m. We also subtract 0.2 m to avoid bugs in acceptances calculations - this value can be reduced)
+* **dxDecayVolumeExperiment = dyDecayVolumeExperiment** = 0 (because our geometry is not a box nor a cylinder with the detector plane parallel to the beamline).
+* **dzDecayVolumeExperiment** = 
+    + "SHIFT-empty-decay-volume" and "SHIFT-muon": 149.1999 m ($\sim$ distance between the collision point and the detector, subtracting half the size of CMS: 160 - 21.6 / 2 = 149.2 m).
+    + "SHIFT-non-muon": 5 m.
 * **xToDecayVolumeCenterExperiment = yToDecayVolumeCenterExperiment** = 0 (these are the distances between the beamline and the center of the decay volume, we set them to zero but in reality, the beam would collide at the target at some small transversal distance)
-* **RinnerDecayVolumeExperiment** = 0.01 m (to avoid bugs in acceptances calculations)
-* **RouterDecayVolumeExperiment** = 10 m (we assumed a  20  m  diameter, more  than  CMS  whole  diameter  of 15 m - other  values  to be checked)
+* **RinnerDecayVolumeExperiment** = 0.0000001 m (to avoid bugs in acceptances calculations)
+* **RouterDecayVolumeExperiment** = 7.5 m (we assumed a CMS diameter of 15 meters. Larger values were tested, but they slowed the computation without improving the results).
 * **DecayVolumeAsDetectorExperiment** = "False" (the decay volume is not a detector)
 
 Then, the **detector** variables are set up:
@@ -105,15 +110,17 @@ We also assume there is no ECAL:
 * **ECALoptionExperiment** = "False"
 * **zECALminExperiment** = 0
 
-Finally, we have to choose a plane where the particles should point to be detected. Other experiments use the final plane of the detector. For SHIFT, a distance near the first layers would be enough to reconstruct the track of a particle, so we used the middle of the detector as a conservative first approach - other values should be revised).
+Finally, we have to choose a plane where the particles should point to be detected. Other experiments use the final plane of the detector. For SHIFT, a distance near the first layers would be enough to detect a muon, so we used the middle of the detector as a conservative first approach - other values should be revised).
 
-* **xLongMuonPlaneExperiment** = xLongMaxDetectorExperiment - 21.6/2 (this is for muons and corresponds to the middle of the detector)
-* **xLongNonMuonPlaneExperiment** = xLongMaxDetectorExperiment[exp] - 21.6/2 (the same criteria)
+* **xLongMuonPlaneExperiment** = xLongMaxDetectorExperiment - 21.6/2  = 160 m
+* **xLongNonMuonPlaneExperiment** = xLongMaxDetectorExperiment[exp] - 21.6/2  = 160 m (for non muons we assumed the same setup).
 
-The last variables are the detectable particles in our experiment - we use the main list of particles defined in the framework but eliminate the photon, the long-lived neutral kaon, and the neutron (antineutron):
-* **DetectablePDGsExperiment** = detectablepdgs - {22., 130., 2112., -2112.}
+The last variables are the detectable particles in our experiment, **DetectablePDGsExperiment** - we eliminated neutral particles (the photon, the long-lived neutral kaon, and the neutron):
+*  "SHIFT-empty-decay-volume" :  detectablepdgs - {22., 130., 2112., -2112.}
+*  "SHIFT-muons" : {13., -13.}
+*  "SHIFT-non-muon" : detectablepdgs - {22., 130., 2112., -2112., 13., -13.}
 
-Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 22., 11., -11., 13., -13., 211., -211., 130., 321., -321., 2112., -2112., 2212., -2212.}. Which corresponds to (the ones in cursive are the subtracted ones):
+Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 22., 11., -11., 13., -13., 211., -211., 130., 321., -321., 2112., -2112., 2212., -2212.}. Which corresponds to (the ones in cursive are the neutral ones which were substracted):
 > *   the quarks and antiquarks except for the top.
 > *   the gluon.
 > *   _the photon_.
@@ -124,12 +131,6 @@ Being detectablepdgs = {1., -1., 2., -2., 3., -3., 4., -4., 5., -5., 21., -21., 
 > *   _long-lived neutral K_.
 > *   _neutron (antineutron)_.
 > *   proton(antiproton).
-
-### Cross-section variables
-
-* **NPOTexperiment** = $30 \cdot 10^3 \times \sigma$ ppInpbFacility["LHC-fixed-target"] (Which corresponds to 1% of HL-LHC luminosity)
-* **AtargetExperiment** = 1 (atomic number of the target, in our case Hydrogen)
-* **CascadeFactorbb = CascadeFactorcc** = 1 (these factors take into account the quarks produced in secondary interactions with the material - setting them to 1 means that there are no quarks produced in secondary interactions. This is not true, but for an estimation of the exact number of quarks that could be produced in the different materials between the target and detector, a whole simulation of the geometry, including materials would be needed)
 
 ***
 
@@ -146,17 +147,26 @@ Table[10^ELLP,{ELLP,Log10[5.5],Log10[1000],(Log10[1000]-Log10[5.5])/50}],
 Table[10^ELLP,{ELLP,Log10[1100.],Log10[EmaxFacility["LHC-fixed-target"]],(Log10[EmaxFacility["LHC-fixed-target"]]-Log10[1100.])/30}]]//N
 ```
 
-The $\theta$ and z grids are automatically generated as for the rest of the experiments, using the values from codes/experiments.nb.
+The $\theta$  grid is automatically generated as for the rest of the experiments, using the values from codes/experiments.nb. We modified the z grid because it basically dictates the decreasing slope of the top of the sensitivity contour for SHIFT (again, see the [https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf](report) for reference).
 
-In the section **Azimuthal acceptance calculations**, the decay volume is calculated using the azimuthal acceptance. We had to reduce the Nintegrate (Mathematica numerical integration function) WorkingPrecision (16 decimal digits by default) to 5, because it did not converge, presumably because of the large decay volume.
+* `\[CapitalDelta]zVal[\[CapitalDelta]z_, z_, experimentName_] := If[StringContainsQ[experimentName, "SHIFT"], Piecewise[{{0.15, z < 5}, {Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/100.]], True}}], Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/45.]]];`
+> The next few lines of the code were also modified in order to use this new step function correctly.
+
+With this implementation we made a denser grid until 5 meters, which improved the results a lot. However we tried with another implementation, making even more dense the grid for lower distances; but it didn't solve the problem with the slope, just changed the mass where the decreasing slope started to higher values (which is a better result but it does not solve this issue). This is the implementation, which is currently commented in the code:
+
+* `\[CapitalDelta]zVal[\[CapitalDelta]z_, z_, experimentName_] := Module[{verydenserDelta, denserDelta, linearDelta}, verydenserDelta = z/5; denserDelta = z; linearDelta = Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/45.]];(*Conditional based on the experiment name*)If[StringContainsQ[experimentName, "SHIFT"], Piecewise[{{verydenserDelta, z < 0.1, {denserDelta, z < 5 && z >= 0.1}, {linearDelta, z >= 5}}], linearDelta]]`
+
+**To produce realistic results for the top of the sensitivity contour, the grid should be further refined to an even higher density for short distances, and the minimum z (distance between the target and decay volume) should be also reduced.**
+
+In the section **Azimuthal acceptance calculations**, the decay volume is calculated using the azimuthal acceptance. We had to reduce the Nintegrate (Mathematica numerical integration function) WorkingPrecision (16 decimal digits by default) to 5, because it did not converge, presumably because of the large decay volume. **However, analyzing the final results obtained in the project, we realized that the redefinition of this WorkingPrecision could have affected negatively to reducing the distance between target and detector to its minimum value (currently 0.0001), which affects to the top of the sensitivity contours (read the discussion on page 13 of the [report](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf) for a better understanding of this numerical issue).**
 * `NIntegrate[2*Pi*azacc[th, z]*Sin[th] z^2/Cos[th]^3, {th, thgrid[[1]], thgrid[[-1]]}, {z, zgrid[[1]], zgrid[[-1]]}, WorkingPrecision -> 5] `
 
 In the section **Mass range for the acceptance computation**, we added "LHC-fixed-target" in the same way as LHC for the grid of available masses of Scalars and HNL (for other facilities, a lower upper bound is set because heavier particles can not be produced with the available energy) : 
 * **mLLPlist["Scalar"]** = `If[MemberQ[{"LHC","FCC-hh", "LHC-fixed-target"},FacilityGivenExperiment]==False,Select[mLLPlistTemp["Scalar"],#<=5.1&],mLLPlistTemp["Scalar"]]`
 * **mLLPlist[LLP]** = `If[MemberQ[{"LHC", "FCC-hh", "LHC-fixed-target"}, FacilityGivenExperiment] == False, Select[mLLPlistTemp[LLP], # <= 5.3 &], mLLPlistTemp[LLP]];, {LLP, {"HNL-mixing-e", "HNL-mixing-mu", "HNL-mixing-tau"}}`
 
-Finally, we reduced the value of "ivaltest" (the number of total simulated decays) for all the experiments to be able to run the notebook quickly. This value should be increased again for the final results to XXX to achieve reasonable precision.
-* **ivaltest**=`If[GivenExperiment=="SHiNESS",10^4,If[GivenExperiment=="SHIFT-muon-chamber",100,100]];`
+Finally, we reduced the value of "ivaltest" (the number of total simulated decays) for all the experiments to be able to run the notebook quickly. This value should be increased again for the final results to 1000 to achieve reasonable precision.
+* **ivaltest**=`If[GivenExperiment=="SHiNESS",10^4, If[StringContainsQ[GivenExperiment,"SHIFT"],100, 100]];`
 
 ***
 
@@ -181,12 +191,11 @@ Then we added "LHC-fixed-target" to the list of beam dump facilities for the cal
 *  fbtob0["LHC-fixed-target"]=0.4
 *  fbtobc["LHC-fixed-target"]=0.
 
-### Parameters of the target nucleus:
+### Parameters of the target nucleus (the first two parameters are not used for the models studied so far but may be important por ALP-photon):
 * **Mass, A, Z** : `{mnucleus["H"],anucleus["H"],znucleus["H"]}={1.0078,1,1}`
 * **Photon absorption cross-sections in pb** : $\sigma \gamma$ Abs["H"] = $10^{-14}$ (approximation obtained from NIST plots)
 * **Nucleus-proton cross-section in pb** : `Do[sigmaNucleus[Z]=If[Z=="H",42.5*10^9,53*10^9*anucleus[Z]^0.77],{Z,{"Mo","Fe","C","H"}}]`
 * **proton-proton cross-section in pb** : $\sigma$ pp["LHC-fixed-target"] = $42.5 \cdot 10^9$
-
 
 ###  Energy-angle grid for the distribution function :
 * **ENlist["LHC-fixed-target"]** = `Join[With[{start = 0.02, end = EmaxFacility["LHC-fixed-target"]},NestWhileList[# + StepEtemp[#] &, start, # <= end &, 1, \[Infinity], -1]], {EmaxFacility["LHC-fixed-target"]}] // N;`. (implemented in the same way as the other experiments)
@@ -211,9 +220,11 @@ We also implement particles in the same way as they are implemented in other exp
  * `{zMinBrem["FermilabBD"],zMinBrem["SPS"],zMinBrem["LHC"],zMinBrem["FCC-hh"],zMinBrem["Serpukhov"],zMinBrem["ESS"],zMinBrem["LHC-fixed-target"]}={0.1,0.1,0.005,0.001,0.1,0.4,0.005};` (same as for LHC)
  * `{zMaxBrem["FermilabBD"],zMaxBrem["SPS"],zMaxBrem["LHC"],zMaxBrem["FCC-hh"],zMaxBrem["Serpukhov"],zMaxBrem["ESS"],zMaxBrem["LHC-fixed-target"]}={0.9,0.95,0.99,0.99,0.9,0.6,0.99};` (same as for LHC)
 
+These parameter election should be revised.
+
 ### Boosting 
 
-We use the same boosting as for SPS and other beam dump experiments:
+We use the same boosting as for SPS and other fixed target experiments:
 
 * `datafinal = BoostedLLPsAngleEnergyData[DataBoosted, mLLP, If[MemberQ[{"LHC", "FCC-hh"}, Facility] == True, 1, 0]];`
 
@@ -234,6 +245,7 @@ NIntegrate[distrbrem[mV, \[Theta]V, EV], {\[Theta]V, 0, \[Theta]maxBrem[Facility
 {EV, eminbrem, Max[eminbrem, ELLPmaxBrem[Facility, mV, \[Theta]V]]}, WorkingPrecision -> 5]}, 
 {mV, mVminFromBrem, mVmaxFromBrem, (mVmaxFromBrem - mVminFromBrem)/25}];
 ```
+Again we reduced the WorkingPrecision parameter from the default value, but here the influence of this change is not expected to be relevant.
 
 ### Chapter: Computing the distributions of LLPs
 
@@ -243,7 +255,10 @@ There is an empirical estimate of the angles below which the distribution is ~ $
 
 ### HNL from W, B, K, $\mu$, $\pi^{\pm}$
 
-Added "LHC-fixed-target". For W and B mixing only LHC and FCC-hh were included. For K only SPS was included. For $\mu$ and $\pi$ charged only ESS was included.
+General mass list as "LHC" for "LHC-fixed-target". For W and B mixing same mass list as LHC or FCC-hh. For K mixing same as SPS, the only one included for K mixing. For $\mu$ and $\pi$ same as ESS, the only one included for this production channel.
+
+The reason for including only ESS for $\mu$ and $\pi$ production, and SPS for K production is that for LHC or FCC-hh those channels are assumed to be irrelevant compared with the others; but for SHIFT we decided to include all the channels to be as precise as possible.
+Check this selections for these mass grids if future results for HNLs are not consistent for SHIFT.
 
 
 ## DP sensitivity.nb
@@ -280,9 +295,20 @@ The same procedure as in SPS for "K-mixing":
 fstok0l["LHC-fixed-target"]*intProd["K0LtoPiS.dat", mSM["Kplus"], mSM["PiPlus"]]);
 ```
 
-
 ### Cross sections, acceptances
 Adapted code including "LHC-fixed-target" in K-mixing.
 
 * **ProbMother["K-mixing"]** = `If[FacilityGivenExperiment == "SPS" || FacilityGivenExperiment == "LHC-fixed-target", fractionDecayInFlightKplusKminus, 0.];`
 
+## ALPs-fermion sensitivity.nb 
+
+For this notebook "LHC-fixed-target" was added to the facilities list, cross sections were defined as in the previous models. For a quick view of the changes just search for "LHC-fixed-target" in the notebook.
+***
+### Some useful comments 
+
+1. The models completely modified for including SHIFT are: Dark Photons, Dark Scalars, HNLs and ALPs-fermions. For including SHIFT in other models one should check the sensitivity notebook of the given model and do some modifications:
+     *  Add "LHC-fixed-target" to the facilities list. Search for "LHC" in the notebook and check if some extra facility parameters need to be defined.
+     *  Check if the production channels for the given model have all the parameters correctly defined. For instance, there is a production channel "Photon fusion" which has not been modified for SHIFT and it is used in ALPs-photons.
+     *  Produce Drell-Yan files for that model or any other new required external file. Normally only Drell-Yan production needs to be computed externally, and the mesons production is computed in SensCalc (The files for meson's distributions are shared between models so there is not necessary to produce them again).
+
+2. If one wants to extend the mass range over 5 GeV, it is necessary to produce new phase space .txt files for higher masses externally. The program sets the final plot mass range by calculating the minimum value between the maximum of the mass range used in Acceptances.nb and in LLP distribution.nb. The first notebook has already a mass range which covers masses until 10 GeV. However LLP distribution.nb uses these files stored in Phase space directory which have been only produced for masses until 5 GeV.
