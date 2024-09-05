@@ -1,7 +1,17 @@
+<!--
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}
+  });
+</script>
+<script type="text/javascript" async
+ src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML">
+</script>
+-->
 
 # SHIFT implementation in SensCalc
 
-This document lists all the changes in the SensCalc code made to implement the SHIFT@LHC setup (parameters chosen, functions modified, etc.).
+This document details all the modifications made to the SensCalc code for implementing the SHIFT@LHC setup, including the parameters selected and the functions altered. The document is organized into sections, with each section explaining the specific changes made to the corresponding SensCalc notebook. To fully comprehend these changes, it is recommended to first review the SensCalc documentation, as well as the report from this work, which is available in [https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf)
 
 
 ***
@@ -35,15 +45,31 @@ We started modifying the section: **SM particles production cross-sections at va
 * PppToUpsilonFacility["LHC-fixed-target"] = 0
 * PppToPhiFacility["LHC-fixed-target"] = 0.074
 
-Finally, we add the **maximum energy available in the facility** which corresponds to the kinetic energy carried by the proton beam which collides into the target:
+
+Apart from the ones listed, there were also defined:
+
+* AtargetExperiment = 1 (Atomic number of the target element)
+* CascadeFactorbb = 1; CascadeFactorcc = 1
+
+There is also defined the number of protons on target "NPOTexperiment", which represents the effective number of protons that are directed onto the fixed target over a period of time. It is calculated internally assuming 1\% of the HL-LHC luminosity would be collected by SHIFT:
+
+$$
+\text{NPOT} = \text{luminosity} \times \text{cross section} = \frac{1}{100}\cdot \text{LHChighLumi} \times \sigma \text{ppInpbFacility} = 1.275 \cdot 10^{15}
+$$
+
+Finally, we add the **maximum energy available in the facility** which corresponds to the kinetic energy carried by the proton beam which collides into the target and is used to calculate the center of mass energy.:
 
 * EmaxFacility["LHC-fixed-target"] = 7000 GeV
 
 ### Geometric variables
 
-In the section: **Implementation of the experiments: geometry and cross-sections**, we added a new subsection **SHIFT@LHC** where we defined the geometry of our experiment.
+In the section: **Implementation of the experiments: geometry and cross-sections**, we added a new subsection **SHIFT@LHC** where we defined the geometry of our experiment. In our approach we decided to define three different modes to overcome the limitation of SensCalc regarding the stopping power of the material:
 
-The first variable defined is **explistshift = {"SHIFT-muon-chamber"}**, which is a list of the possible different configurations of the experiment. In our case we defined only one, using only muon stations for the first, simplest case.
+* **"SHIFT-empty-decay-volume"**: This was the first attempt at implementing SHIFT, and we kept it as a reference, best-case scenario, despite not being realistic. In this mode, it is assumed that all the products from the LLPs that decay inside the decay volume, which starts just after the target and ends just before the detector, can reach the detector (i.e., if the decay volume was empty, while in reality there is material between the target and detector).
+
+* **"SHIFT-muon"**: In this mode, the full decay volume is kept, as in the previous mode, but the particles detected can only be muons with at least $E> 20\,$ GeV (we assume that muons with such energy can transverse the material).
+
+* **"SHIFT-non-muon"**: In this mode, we kept all the other detectable particles except muons, but we modified the decay volume to a 5 m length cavern in front of CMS (so we assume that any particle which decays  outside of the cavern is undetectable). We also implemented an $E > 2\,$ GeV requirement to account for the minimum energy needed to detect a particle in CMS. While this threshold is somewhat conservative, it ensures that the detection criteria are effective for various charged particles.
 
 We continued defining the following general geometric variables:
 * **DetectorPlaneOrientationExperiment** = "Transverse" (relative to the beamline)
@@ -51,8 +77,10 @@ We continued defining the following general geometric variables:
 * **GeometryExperiment** = "Annular cylinder" (a cylinder with a cylindric hole inside, basically the form of CMS, this geometry is pre-defined in the framework).
 
 The important distances for the **decay volume** are also defined:
-* **zToDecayVolumeExperiment** = 0.01 m (the decay volume starts right next to the p-target collision point, but we set 0.01 m to avoid a bug in the acceptances calculation and because the distance to the detector is large, ~160 m).
-* **dxDecayVolumeExperiment = dyDecayVolumeExperiment** = 0 (because our geometry is not a box nor a cylinder with the detector plane parallel to the beamline)
+* **zToDecayVolumeExperiment** = 
+     +   "SHIFT-empty-decay-volume" and "SHIFT-muon" : 0.0001 m (the decay volume starts right next to the p-target collision point, but we set 0.0001 m to avoid a bug in the acceptances calculation).
+     +  "SHIFT-non-muon" = 144.2 m (which corresponds to the distance 5 m before the beginning of CMS).
+* **dxDecayVolumeExperiment = dyDecayVolumeExperiment** : 0 (because our geometry is not a box nor a cylinder with the detector plane parallel to the beamline)
 * **dzDecayVolumeExperiment** = 149.0 m ($\sim$ distance between the collision point and the detector, subtracting half the size of CMS: 160 - 21.6 / 2 = 149.2 m. We also subtract 0.2 m to avoid bugs in acceptances calculations - this value can be reduced)
 * **xToDecayVolumeCenterExperiment = yToDecayVolumeCenterExperiment** = 0 (these are the distances between the beamline and the center of the decay volume, we set them to zero but in reality, the beam would collide at the target at some small transversal distance)
 * **RinnerDecayVolumeExperiment** = 0.01 m (to avoid bugs in acceptances calculations)
