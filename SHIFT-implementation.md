@@ -13,11 +13,18 @@
 
 This document details all the modifications made to the SensCalc code for implementing the SHIFT@LHC setup, including the parameters selected and the functions altered. The document is organized into sections, with each section explaining the specific changes made to the corresponding SensCalc notebook. To fully comprehend these changes, it is recommended to first review the SensCalc documentation, as well as the report from this work, which is available in [https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf)
 
-The models completely modified for including SHIFT are: Dark Photons, Dark Scalars, and ALPs-fermions. For including SHIFT in other models one should check the sensitivity notebook of the given model and do some modifications:
-*  Add "LHC-fixed-target" to the facilities list. Search for "LHC" in the notebook and check if some extra facility parameters need to be defined.
-*  Check if the production channels for the given model have all the parameters correctly defined. For instance, there is a production channel "Photon fusion" which has not been modified for SHIFT and it is used in ALPs-photons.
-*  Produce Drell-Yan files for that model or any other new required external file. Normally only Drell-Yan production needs to be computed externally, and the mesons production is computed in SensCalc (The files for meson's distributions are shared between models so there is not necessary to produce them again).
+
 ***
+
+##Index
+- [Introduction](#codes/experiments.nb)
+- [Setup](#Acceptances.nb)
+- [Implementation](#implementation)
+  - [Step 1: Preparation](#step-1-preparation)
+  - [Step 2: Execution](#step-2-execution)
+- [Results](#results)
+- [Conclusion](#conclusion)
+
 
 ## codes/experiments.nb
 
