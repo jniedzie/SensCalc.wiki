@@ -16,15 +16,6 @@ This document details all the modifications made to the SensCalc code for implem
 
 ***
 
-##Index
-- [Introduction](#codes/experiments.nb)
-- [Setup](#Acceptances.nb)
-- [Implementation](#implementation)
-  - [Step 1: Preparation](#step-1-preparation)
-  - [Step 2: Execution](#step-2-execution)
-- [Results](#results)
-- [Conclusion](#conclusion)
-
 
 ## codes/experiments.nb
 
