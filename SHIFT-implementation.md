@@ -147,7 +147,7 @@ Table[10^ELLP,{ELLP,Log10[5.5],Log10[1000],(Log10[1000]-Log10[5.5])/50}],
 Table[10^ELLP,{ELLP,Log10[1100.],Log10[EmaxFacility["LHC-fixed-target"]],(Log10[EmaxFacility["LHC-fixed-target"]]-Log10[1100.])/30}]]//N
 ```
 
-The $\theta$  grid is automatically generated as for the rest of the experiments, using the values from codes/experiments.nb. We modified the z grid because it basically dictates the decreasing slope of the top of the sensitivity contour for SHIFT (again, see the [https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf](report) for reference).
+The $\theta$  grid is automatically generated as for the rest of the experiments, using the values from codes/experiments.nb. We modified the z grid because it basically dictates the decreasing slope of the top of the sensitivity contour for SHIFT (again, see the [report](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf) for reference).
 
 * `\[CapitalDelta]zVal[\[CapitalDelta]z_, z_, experimentName_] := If[StringContainsQ[experimentName, "SHIFT"], Piecewise[{{0.15, z < 5}, {Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/100.]], True}}], Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/45.]]];`
 > The next few lines of the code were also modified in order to use this new step function correctly.
@@ -191,7 +191,10 @@ Then we added "LHC-fixed-target" to the list of beam dump facilities for the cal
 *  fbtob0["LHC-fixed-target"]=0.4
 *  fbtobc["LHC-fixed-target"]=0.
 
-### Parameters of the target nucleus (the first two parameters are not used for the models studied so far but may be important por ALP-photon):
+### Parameters of the target nucleus 
+
+The first two parameters are not used for the models studied so far but may be important por ALP-photon:
+
 * **Mass, A, Z** : `{mnucleus["H"],anucleus["H"],znucleus["H"]}={1.0078,1,1}`
 * **Photon absorption cross-sections in pb** : $\sigma \gamma$ Abs["H"] = $10^{-14}$ (approximation obtained from NIST plots)
 * **Nucleus-proton cross-section in pb** : `Do[sigmaNucleus[Z]=If[Z=="H",42.5*10^9,53*10^9*anucleus[Z]^0.77],{Z,{"Mo","Fe","C","H"}}]`
@@ -205,6 +208,7 @@ The $\theta$ grids are defined in the same way as for SPS, denser in the forward
 ```
 Join[{10^-5., 5*10^-5., 10^-4., 3*10^-4., 6*10^-4., 10^-3., 2*10^-3., 4*10^-3., 6*10^-3., 8*10^-3.}, Table[10^\[Theta]N, {\[Theta]N, Log10[10^-2], Log10[0.8], 0.05}], {0.85, 0.95, 1.05, 1.2, 1.4, 1.6, 1.9, 2.2, 2.4, 2.7, 3.,Pi}] // N;
 ```
+* **$\mathbf{\theta}$ NlistB**=Join[{10^-5.,5*10^-5.,10^-4.,3*10^-4.,6*10^-4.,10^-3.,2*10^-3.,4*10^-3.,6*10^-3.,8*10^-3.},Table[10^\[Theta]N,{\[Theta]N,Log10[10^-2],Log10[0.8],0.03}],{0.85,0.95,1.05,1.2,1.4,1.6,1.9,2.2,2.4,2.7,3.,Pi}]//N;
 
 
 We also implement particles in the same way as they are implemented in other experiments:
@@ -273,6 +277,10 @@ int[ma_] = If[MinMaxMassesDrellYan[Facility][[1]] <= ma <= MinMaxMassesDrellYan[
 PmotherToLLP[mLLP_, \[Epsilon]2_, "DrellYan", Facility] = If[Facility == "SPS", kfactorNLO, 1]*\[Epsilon]2*int[mLLP]/\[Sigma]pNucleonInpb[Atarget]]
 ```
 
+Variable for producing a grid of mixing constants (y-axis in the plot) modified adding values until $10^{-4}$ (before $10^{-6}$).
+* couplingsRangeExport=`Table[10^x,{x,-18.8,-4,0.03}]//N;`
+
+
 ## Scalar sensitivity.nb
 
 ### Fragmentation fractions
@@ -306,9 +314,12 @@ For this notebook "LHC-fixed-target" was added to the facilities list, cross sec
 ***
 ### Some useful comments 
 
-1. The models completely modified for including SHIFT are: Dark Photons, Dark Scalars, HNLs and ALPs-fermions. For including SHIFT in other models one should check the sensitivity notebook of the given model and do some modifications:
+1. The **models completely modified** for including SHIFT are: Dark Photons, Dark Scalars, HNLs and ALPs-fermions. For including SHIFT in other models one should check the sensitivity notebook of the given model and do some modifications:
      *  Add "LHC-fixed-target" to the facilities list. Search for "LHC" in the notebook and check if some extra facility parameters need to be defined.
      *  Check if the production channels for the given model have all the parameters correctly defined. For instance, there is a production channel "Photon fusion" which has not been modified for SHIFT and it is used in ALPs-photons.
      *  Produce Drell-Yan files for that model or any other new required external file. Normally only Drell-Yan production needs to be computed externally, and the mesons production is computed in SensCalc (The files for meson's distributions are shared between models so there is not necessary to produce them again).
 
-2. If one wants to extend the mass range over 5 GeV, it is necessary to produce new phase space .txt files for higher masses externally. The program sets the final plot mass range by calculating the minimum value between the maximum of the mass range used in Acceptances.nb and in LLP distribution.nb. The first notebook has already a mass range which covers masses until 10 GeV. However LLP distribution.nb uses these files stored in Phase space directory which have been only produced for masses until 5 GeV.
+2. If one wants to **extend the mass range over 5 GeV**, it is necessary to produce new phase space .txt files for higher masses externally. The program sets the final plot mass range by calculating the minimum value between the maximum of the mass range used in Acceptances.nb and in LLP distribution.nb. The first notebook has already a mass range which covers masses until 10 GeV. However LLP distribution.nb uses these files stored in Phase space directory which have been only produced for masses until 5 GeV.
+
+
+3. To implement **background** in the code one should modify the function **SensitivityBlock[Nev_,Npot_,SelectedProduction_]** in sensitivities notebooks. A discussion of how to do this using an approximation for a large number of background events is available in the [report](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf).
