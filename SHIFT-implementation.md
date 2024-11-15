@@ -287,6 +287,13 @@ We have used the same grid as SPS which starts from $10^{-6}$ and ends in $\pi$,
 
 ### Chapter: Production via bremsstrahlung: PDF and normalization
 
+* added LHC-fixed-target in this line:
+```
+mVmaxFromBrem["SPS"] = 
+  mVmaxFromBrem["LHC"] = 
+   mVmaxFromBrem["FCC-hh"] = mVmaxFromBrem["LHC-fixed-target"] = 5.;
+```
+
 We have reduced the WorkingPrecision to 5 decimal
 
 * normdata = 
