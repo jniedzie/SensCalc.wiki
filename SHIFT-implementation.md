@@ -138,6 +138,8 @@ This notebook calculates the acceptance for a model of LLP and an experiment. It
 
 Firstly, we defined the energy grid, which we supposed to be the same as for LHC (same maximum energy). It sums 3 lists, the first one with fixed values between 0.005 and 5 GeV, the second one is generated between 5.5 and 1100 with logarithmically spaced values, and the third one is between 1100 and the maximum energy, also logarithmically spaced.
 
+### Defining $\theta$,E,z grid for the tabulation section
+
 * **ELLPvaluesFacility["LHC-fixed-target"]** = 
 ```
 Join[{0.005,0.01,0.021,0.05,0.1,0.25,0.5,0.75,1.,1.5,2.,2.5,3.,3.5,4.,4.5,5.},
@@ -145,16 +147,63 @@ Table[10^ELLP,{ELLP,Log10[5.5],Log10[1000],(Log10[1000]-Log10[5.5])/50}],
 Table[10^ELLP,{ELLP,Log10[1100.],Log10[EmaxFacility["LHC-fixed-target"]],(Log10[EmaxFacility["LHC-fixed-target"]]-Log10[1100.])/30}]]//N
 ```
 
-The $\theta$  grid is automatically generated as for the rest of the experiments, using the values from codes/experiments.nb. We modified the z grid because it basically dictates the decreasing slope of the top of the sensitivity contour for SHIFT (again, see the [report](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf) for reference).
+* The $\theta$  grid is automatically generated as for the rest of the experiments, using the values from codes/experiments.nb. However, due to some bugs, we had to hack one of the values and hardcode it in this section:
 
-* `\[CapitalDelta]zVal[\[CapitalDelta]z_, z_, experimentName_] := If[StringContainsQ[experimentName, "SHIFT"], Piecewise[{{0.15, z < 5}, {Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/100.]], True}}], Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/45.]]];`
-> The next few lines of the code were also modified in order to use this new step function correctly.
+```
+ThetaDecVolGivenExperimentMin = 0.005882420789
+```
 
-With this implementation we made a denser grid until 5 meters, which improved the results a lot. However we tried with another implementation, making even more dense the grid for lower distances; but it didn't solve the problem with the slope, just changed the mass where the decreasing slope started to higher values (which is a better result but it does not solve this issue). This is the implementation, which is currently commented in the code:
+We modified the z grid because it basically dictates the decreasing slope of the top of the sensitivity contour for SHIFT (again, see the [report](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf) for reference). The following few lines of the code were also modified in order to use this new step function correctly. The complete code is now:
 
-* `\[CapitalDelta]zVal[\[CapitalDelta]z_, z_, experimentName_] := Module[{verydenserDelta, denserDelta, linearDelta}, verydenserDelta = z/5; denserDelta = z; linearDelta = Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/45.]];(*Conditional based on the experiment name*)If[StringContainsQ[experimentName, "SHIFT"], Piecewise[{{verydenserDelta, z < 0.1, {denserDelta, z < 5 && z >= 0.1}, {linearDelta, z >= 5}}], linearDelta]]`
+```
+\[CapitalDelta]zVal[\[CapitalDelta]z_, z_, experimentName_] := 
+  If[StringContainsQ[experimentName, "SHIFT"],
+   (*for SHIFT*)
+   Piecewise[
+    Table[{10^-n, z < 10^-(n - 1)}, {n, 15, 0, -1}]~
+     Join~{{10^1, True}}],
+   (*for other experiments*)
+   Min[\[CapitalDelta]z/10, Max[0.5, \[CapitalDelta]z/45.]]
+   ];
+(*Way to define a denser grid*)
+(*\[CapitalDelta]zVal[\[CapitalDelta]z_,z_,experimentName_]:=Module[{\
+verydenserDelta,denserDelta, linearDelta},
+verydenserDelta= z/5;
+denserDelta=z;
+linearDelta=Min[\[CapitalDelta]z/10,Max[0.5,\[CapitalDelta]z/45.]];
+(*Conditional based on the experiment \
+name*)If[StringContainsQ[experimentName,"SHIFT"],Piecewise[{{\
+verydenserDelta,z<0.1},{denserDelta,z<5&&z>=0.1},{linearDelta,z>=5}}],\
+linearDelta]]*)
+zLLP = zToDecayVolumeGivenExperiment;
+zLLPrangeTemp = {};
 
-**To produce realistic results for the top of the sensitivity contour, the grid should be further refined to an even higher density for short distances, and the minimum z (distance between the target and decay volume) should be also reduced.**
+While[zLLP <= zMaxDecayVolumeGivenExperiment, 
+  AppendTo[zLLPrangeTemp, zLLP];
+  zLLP += \[CapitalDelta]zVal[
+    zMaxDecayVolumeGivenExperiment - zToDecayVolumeGivenExperiment, 
+    zLLP, GivenExperiment];];
+
+zLLPrangeTemp = N[zLLPrangeTemp];
+
+zLLPrange = zLLPrangeTemp;
+(*Add zToDecayVolumeGivenExperiment as first value if it is not \
+included*)
+If[zLLPrangeTemp[[1]] != zToDecayVolumeGivenExperiment, 
+  zLLPrange = 
+    Prepend[zLLPrangeTemp, zToDecayVolumeGivenExperiment];];
+(*Add zMaxDecayVolumeGivenExperiment as first value if it is not \
+included*)
+If[zLLPrangeTemp[[-1]] != zMaxDecayVolumeGivenExperiment, 
+  zLLPrange = Append[zLLPrange, zMaxDecayVolumeGivenExperiment];];
+
+TableLLPgrid\[Theta]z = 
+  Flatten[Table[{\[Theta]LLP, 
+     zLLP}, {\[Theta]LLP, \[Theta]LLPrange}, {zLLP, zLLPrange}], {1, 
+    2}];
+(*List of Subscript[E, LLP]*)
+ELLPvalues = ELLPvaluesFacility[FacilityGivenExperiment];
+```
 
 In the section **Azimuthal acceptance calculations**, the decay volume is calculated using the azimuthal acceptance. We had to reduce the Nintegrate (Mathematica numerical integration function) WorkingPrecision (16 decimal digits by default) to 5, because it did not converge, presumably because of the large decay volume. **However, analyzing the final results obtained in the project, we realized that the redefinition of this WorkingPrecision could have affected negatively to reducing the distance between target and detector to its minimum value (currently 0.0001), which affects to the top of the sensitivity contours (read the discussion on page 13 of the [report](https://github.com/jniedzie/SensCalc/blob/devel_alberto/Martinez_Armas_Alberto_report2024.pdf) for a better understanding of this numerical issue).**
 * `NIntegrate[2*Pi*azacc[th, z]*Sin[th] z^2/Cos[th]^3, {th, thgrid[[1]], thgrid[[-1]]}, {z, zgrid[[1]], zgrid[[-1]]}, WorkingPrecision -> 5] `
